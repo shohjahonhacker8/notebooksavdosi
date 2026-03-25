@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Muvaffaqiyatli buyurtma - NotebookSavdosi{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="order-success-card">
+            <div class="order-success-icon">&#9989;</div>
+            <h1 class="order-success-title">Buyurtmangiz qabul qilindi!</h1>
+            <p class="order-success-text">Rahmat! Tez orada siz bilan bog'lanamiz.</p>
+            <div class="order-id-display">#{{ order.id }}</div>
+            <p style="color:var(--text-secondary);margin-bottom:24px;">
+                <strong>To'lov:</strong> {{ order.payment_method }}<br>
+                <strong>Jami:</strong> {{ order.total_price|format_price }} so'm
+            </p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="{{ url_for('order_status', order_id=order.id) }}" class="btn btn-primary">&#128203; Buyurtma
+                    holati</a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">&#127968; Bosh sahifa</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

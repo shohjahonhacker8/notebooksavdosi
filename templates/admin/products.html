@@ -1,0 +1,109 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Mahsulotlar — Admin{% endblock %}
+{% block admin_content %}
+<div class="admin-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 class="admin-title"><i class="fas fa-boxes"></i> Mahsulotlar <span style="font-size: 0.9rem; color: #565e7a;">({{ products|length }} ta)</span></h1>
+    <div style="display: flex; gap: 12px;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--admin-border); border-radius: 12px; padding: 8px 16px; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Dashboardga qaytish
+        </a>
+        <a href="{{ url_for('admin_product_add') }}" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-plus"></i> Yangi mahsulot
+        </a>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div style="margin-bottom: 24px; display: flex; gap: 16px; align-items: center;">
+        <div style="flex: 1;">
+            <input type="text" id="productSearch" class="admin-input" placeholder="Mahsulot qidirish...">
+        </div>
+        <select class="admin-select" style="width: auto;">
+            <option value="all">Barcha kategoriyalar</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table" id="productTable">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">Rasm</th>
+                    <th>Mahsulot nomi</th>
+                    <th>Kategoriya</th>
+                    <th>Narxi</th>
+                    <th>Stok</th>
+                    <th style="text-align: right;">Amal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr class="product-row">
+                    <td>
+                        <div style="width: 50px; height: 50px; border-radius: 12px; overflow: hidden; border: 1px solid var(--admin-border);">
+                            {% if p.image %}
+                            <img src="{{ url_for('static', filename='uploads/' + p.image) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% elif p.image_url %}
+                            <img src="{{ p.image_url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                            <div style="width: 100%; height: 100%; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-box" style="color: #565e7a;"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-weight: 700; color: #fff;" class="product-name-cell">{{ p.name }}</span>
+                            <small style="color: #565e7a;">ID: #{{ p.id }}</small>
+                        </div>
+                    </td>
+                    <td><span class="admin-badge badge-qabul">{{ p.category_name or '—' }}</span></td>
+                    <td style="font-weight: 800; color: var(--admin-accent);">{{ p.price|format_price }}</td>
+                    <td>
+                        {% if p.stock > 10 %}
+                        <span style="color: #05ffa0; font-weight: 700;">• {{ p.stock }} ta</span>
+                        {% elif p.stock > 0 %}
+                        <span style="color: #ffb400; font-weight: 700;">• {{ p.stock }} ta</span>
+                        {% else %}
+                        <span style="color: #ff4466; font-weight: 700;">• Tugagan</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="admin-actions" style="justify-content: flex-end;">
+                            <a href="{{ url_for('admin_product_edit', product_id=p.id) }}" class="action-btn" title="Tahrirlash">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="{{ url_for('admin_product_delete', product_id=p.id) }}" method="POST"
+                                onsubmit="return confirm('O\'chirmoqchimisiz?')" style="display: inline;">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="action-btn action-btn-danger" title="O'chirish">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('productSearch').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('.product-row');
+        rows.forEach(row => {
+            const name = row.querySelector('.product-name-cell').innerText.toLowerCase();
+            if (name.includes(term)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

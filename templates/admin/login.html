@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% block title %}Admin Login - NotebookSavdosi{% endblock %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="admin-login-page">
+        <div class="admin-login-card">
+            <div class="admin-login-icon">&#128274;</div>
+            <h1 class="admin-login-title">Admin Panel</h1>
+            <p class="admin-login-subtitle">NotebookSavdosi boshqaruv tizimi</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" style="margin-bottom:16px;">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('admin_login') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group" style="text-align:left;">
+                    <label for="username" class="form-label">Login</label>
+                    <input type="text" id="username" name="username" class="form-input" placeholder="admin" required
+                        autofocus>
+                </div>
+                <div class="form-group" style="text-align:left;">
+                    <label for="password" class="form-label">Parol</label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="••••••••"
+                        required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">Kirish</button>
+            </form>
+            <a href="{{ url_for('index') }}"
+                style="display:block;margin-top:20px;font-size:0.88rem;color:var(--text-muted);">&larr; Do'konga
+                qaytish</a>
+        </div>
+    </div>
+</body>
+
+</html>

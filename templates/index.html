@@ -1,0 +1,411 @@
+{% extends 'base.html' %}
+{% block title %}Bosh sahifa - NotebookSavdosi{% endblock %}
+
+{% block content %}
+<style>
+/* -------------------------------------------
+   MOBILE RESPONSIVE OVERRIDES (Premium)
+------------------------------------------- */
+@media (max-width: 768px) {
+    /* Hero Section */
+    .hero-v2 { padding: 90px 15px 40px !important; min-height: auto !important; }
+    .hero-v2 h1 { font-size: 2.2rem !important; line-height: 1.2 !important; margin-bottom: 15px !important; }
+    .hero-v2 p { font-size: 0.95rem !important; line-height: 1.5 !important; padding: 0 5px !important; }
+    .hero-v2 p span { display: block !important; margin: 8px 0 !important; text-align: center !important; }
+    .search-form { margin-bottom: 25px !important; padding: 0 10px !important; }
+    .search-box { flex-direction: column !important; border-radius: 20px !important; padding: 12px !important; }
+    .search-box input { width: 100% !important; padding: 10px !important; font-size: 1rem !important; text-align: center; }
+    .search-box button { width: 100% !important; border-radius: 12px !important; margin-top: 10px !important; height: 50px !important; font-size: 1.2rem !important; }
+    div[style*="gap: 20px; justify-content: center;"] { flex-direction: column !important; width: 100% !important; padding: 0 15px !important; gap: 12px !important; }
+    div[style*="gap: 20px; justify-content: center;"] a { width: 100% !important; justify-content: center !important; font-size: 1.05rem !important; padding: 14px 20px !important; }
+    
+    /* Bonus Banner */
+    .bonus-banner { flex-direction: column !important; text-align: center !important; padding: 25px 20px !important; }
+    .bonus-banner > div:first-child { align-items: center !important; margin-bottom: 20px !important; }
+    .bonus-banner h2 { font-size: 1.4rem !important; text-align: center !important; }
+    .bonus-banner ul { align-items: center !important; }
+    .bonus-banner ul li { max-width: 100% !important; text-align: left !important; font-size: 0.95rem !important; }
+    .bonus-banner .banner-img-container { width: 100% !important; max-width: 250px !important; position: static !important; margin: 0 auto !important; }
+    
+    /* Afzalliklar / Features Card */
+    .premium-benefits-card { flex-direction: column !important; min-height: auto !important; border-radius: 20px !important; }
+    .premium-benefits-card > div:first-child { padding: 30px 20px !important; min-width: 100% !important; align-items: center !important; text-align: center !important; }
+    .premium-benefits-card h3 { text-align: center !important; font-size: 1.1rem !important; margin: 0 auto 20px !important; }
+    .premium-benefits-card ul li { font-size: 1rem !important; flex-wrap: wrap !important; justify-content: center !important; text-align: center !important; }
+    .premium-benefits-card ul li span { font-size: 1rem !important; text-align: center !important; }
+    .premium-benefits-card > div:last-child { width: 100% !important; min-width: 100% !important; min-height: 200px !important; border-radius: 0 0 20px 20px !important; }
+    
+    /* Footer */
+    .footer { padding: 40px 15px 20px !important; }
+    .footer-grid { grid-template-columns: 1fr !important; gap: 40px !important; text-align: center !important; }
+    .footer-grid > div { align-items: center !important; justify-content: center !important; }
+    .footer-grid .footer-subtitle { margin: 0 auto 25px !important; width: fit-content !important; padding-bottom: 12px !important; }
+    .footer-subtitle span { left: 50% !important; transform: translateX(-50%) !important; }
+    .footer-grid a, .footer-grid .footer-link { flex-direction: column !important; justify-content: center !important; align-items: center !important; gap: 10px !important; text-align: center !important; }
+    .footer-grid .footer-link > div { text-align: center !important; margin: 0 auto !important; padding-top: 0 !important; }
+    .footer-grid .security-badges { justify-content: center !important; flex-wrap: wrap !important; }
+}
+</style>
+<!-- Hero Section V3 - Ultra Premium & Creative -->
+<section class="hero-v2" style="background: url('{{ url_for('static', filename='img/hero_bg.png') }}') center/cover no-repeat; position: relative; overflow: hidden; min-height: 85vh; padding: 120px 0 60px; display: flex; align-items: center;">
+
+    <div style="position: absolute; inset: 0; background: rgba(5,10,30,0.7);"></div>
+
+    <div class="container" style="position: relative; z-index: 10; text-align: center;">
+        <h1 style="font-size: 3.8rem; font-weight: 900; color: #fff; margin-bottom: 20px; line-height: 1.1; letter-spacing: -2px;">
+            {{ t("hero_title_1") }} <span style="background: linear-gradient(45deg, #00d4ff, #0088cc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">{{ t("hero_title_2") }}</span><br>
+            {{ t("hero_title_3") }}
+        </h1>
+
+        <p style="font-size: 1.15rem; color: rgba(255, 255, 255, 0.9); max-width: 650px; margin-bottom: 44px; line-height: 1.6; text-shadow: 0 4px 15px rgba(0,0,0,0.5); font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;">
+            <span style="color: var(--accent-2); font-weight: 800; letter-spacing: 0.5px;">{{ t("installment") }}</span> 
+            <span style="color: rgba(255,255,255,0.15); font-size: 1.5rem; font-weight: 300;">|</span> 
+            <span style="color: var(--accent-2); font-weight: 800; letter-spacing: 0.5px;">{{ t("delivery") }}</span> 
+            <span style="color: rgba(255,255,255,0.15); font-size: 1.5rem; font-weight: 300;">|</span> 
+            <span style="color: var(--accent); font-weight: 800; letter-spacing: 0.5px;">{{ t("warranty_18") }}</span>
+        </p>
+
+        <form class="search-form" action="{{ url_for('index') }}" method="GET" style="width: 100%; max-width: 600px; margin: 0 auto 40px auto; position: relative; z-index: 10;">
+            <div class="search-box glass-panel" style="padding: 8px 8px 8px 24px; border-radius: 60px; display: flex; align-items: center;
+                background: rgba(10, 15, 30, 0.7); border: 1px solid rgba(0, 212, 255, 0.3); backdrop-filter: blur(20px);
+                box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 25px rgba(0,212,255,0.05); transition: all 0.3s ease;">
+                <input type="text" name="search" value="{{ search }}" placeholder="{{ t('search_placeholder') }}"
+                    class="search-input" style="flex: 1; background: none; border: none; padding: 14px 0; color: #fff; outline: none; font-size: 1.1rem; text-shadow: 0 2px 5px rgba(0,0,0,0.5);">
+                <button type="submit" class="btn btn-primary" style="width: 58px; height: 58px; border-radius: 50%; min-width: 58px;
+                    display: flex; align-items: center; justify-content: center; cursor: pointer;
+                    background: linear-gradient(135deg, #00f2ff, #0088cc) !important; border: none; color: #000; font-size: 1.4rem;
+                    box-shadow: 0 0 25px rgba(0,212,255,0.5); transition: all 0.3s ease;">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+
+        <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 10;">
+            <a href="#katalog" class="btn btn-success" style="background: linear-gradient(135deg, #ffcc5a, #00b37e) !important;
+                color: #000 !important; font-weight: 800; padding: 16px 36px; border-radius: 50px; border: none;
+                display: flex; align-items: center; gap: 12px; font-size: 1.15rem; letter-spacing: 0.5px;
+                box-shadow: 0 10px 30px rgba(6,255,165,0.3); transition: transform 0.3s ease;"
+                onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 15px 35px rgba(6,255,165,0.4)';"
+                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 30px rgba(6,255,165,0.3)';">
+                <i class="fas fa-shopping-cart"></i> {{ t("view_catalog") }}
+            </a>
+            <a href="https://t.me/Noutbuk_Notebook_Notbuk_laptop/38808?single" target="_blank" class="btn btn-primary"
+                style="background: linear-gradient(135deg, #00d4ff, #0066ff) !important;
+                color: #fff !important; font-weight: 800; padding: 16px 36px; border-radius: 50px; border: none;
+                display: flex; align-items: center; gap: 12px; font-size: 1.15rem; letter-spacing: 0.5px;
+                box-shadow: 0 10px 30px rgba(0,212,255,0.3); transition: transform 0.3s ease;"
+                onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 15px 35px rgba(0,212,255,0.4)';"
+                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 30px rgba(0,212,255,0.3)';">
+                <i class="fab fa-telegram-plane"></i> {{ t("write_telegram") }}
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section (Simplified & Functional) -->
+<section class="section" style="padding-bottom: 20px;">
+    <div class="container">
+        <div class="categories-section" style="margin-top: 20px;">
+            <div style="margin-bottom: 30px; display: flex; align-items: center; gap: 15px;">
+                <span style="font-size: 1.8rem;">📦</span>
+                <h2 style="font-size: 2rem; font-weight: 900;">{{ t("Kategoriyalar") }}</h2>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">
+                <!-- Barcha mahsulotlar -->
+                <a href="{{ url_for('index') }}#katalog" style="text-decoration: none; color: inherit;">
+                    <div class="cat-card" style="background: rgba(255,255,255,0.06); border: {% if not selected_category %}2px solid #fff{% else %}1px solid rgba(255,255,255,0.1){% endif %}; border-radius: 20px; padding: 25px 15px; text-align: center; transition: all 0.4s ease; cursor: pointer; box-shadow: {% if not selected_category %}0 0 20px rgba(255,255,255,0.2){% else %}none{% endif %};" onmouseover="this.style.transform='translateY(-10px)'; this.style.background='rgba(255,255,255,0.12)'; this.style.boxShadow='0 15px 35px rgba(255,255,255,0.1)';" onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(255,255,255,0.06)'; this.style.boxShadow='{% if not selected_category %}0 0 20px rgba(255,255,255,0.2){% else %}none{% endif %}'">
+                        <i class="fas fa-th-large" style="font-size: 2.4rem; color: #ffffff; margin-bottom: 15px; display: block; opacity: 0.9;"></i>
+                        <span style="font-weight: 800; font-size: 1.1rem; display: block;">{{ t("Barcha mahsulotlar") }}</span>
+                    </div>
+                </a>
+
+                <!-- Noutbuklar -->
+                <a href="{{ url_for('index', category=1) }}#katalog" style="text-decoration: none; color: inherit;">
+                    <div class="cat-card" style="background: rgba(6,255,165,0.06); border: {% if selected_category == '1' %}2px solid #ffcc5a{% else %}1px solid rgba(6,255,165,0.15){% endif %}; border-radius: 20px; padding: 25px 15px; text-align: center; transition: all 0.4s ease; cursor: pointer; box-shadow: {% if selected_category == '1' %}0 0 20px rgba(6,255,165,0.2){% else %}none{% endif %};" onmouseover="this.style.transform='translateY(-10px)'; this.style.background='rgba(6,255,165,0.12)'; this.style.boxShadow='0 15px 35px rgba(6,255,165,0.2)';" onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(6,255,165,0.06)'; this.style.boxShadow='{% if selected_category == '1' %}0 0 20px rgba(6,255,165,0.2){% else %}none{% endif %}'">
+                        <i class="fas fa-laptop" style="font-size: 2.4rem; color: #ffcc5a; margin-bottom: 15px; display: block; filter: drop-shadow(0 0 10px rgba(6,255,165,0.3));"></i>
+                        <span style="font-weight: 800; font-size: 1.1rem; display: block;">{{ t("Noutbuklar") }}</span>
+                    </div>
+                </a>
+                
+                <!-- Kompyuter qismlari -->
+                <a href="{{ url_for('index', category=2) }}#katalog" style="text-decoration: none; color: inherit;">
+                    <div class="cat-card" style="background: rgba(162,106,255,0.06); border: {% if selected_category == '2' %}2px solid #a26aff{% else %}1px solid rgba(162,106,255,0.15){% endif %}; border-radius: 20px; padding: 25px 15px; text-align: center; transition: all 0.4s ease; cursor: pointer; box-shadow: {% if selected_category == '2' %}0 0 20px rgba(162,106,255,0.2){% else %}none{% endif %};" onmouseover="this.style.transform='translateY(-10px)'; this.style.background='rgba(162,106,255,0.12)'; this.style.boxShadow='0 15px 35px rgba(162,106,255,0.2)';" onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(162,106,255,0.06)'; this.style.boxShadow='{% if selected_category == '2' %}0 0 20px rgba(162,106,255,0.2){% else %}none{% endif %}'">
+                        <i class="fas fa-microchip" style="font-size: 2.4rem; color: #a26aff; margin-bottom: 15px; display: block; filter: drop-shadow(0 0 10px rgba(162,106,255,0.3));"></i>
+                        <span style="font-weight: 800; font-size: 1.1rem; display: block;">{{ t("Kompyuter qismlari") }}</span>
+                    </div>
+                </a>
+
+                <!-- Aksessuarlar -->
+                <a href="{{ url_for('index', category=3) }}#katalog" style="text-decoration: none; color: inherit;">
+                    <div class="cat-card" style="background: rgba(0,212,255,0.06); border: {% if selected_category == '3' %}2px solid #00d4ff{% else %}1px solid rgba(0,212,255,0.15){% endif %}; border-radius: 20px; padding: 25px 15px; text-align: center; transition: all 0.4s ease; cursor: pointer; box-shadow: {% if selected_category == '3' %}0 0 20px rgba(0,212,255,0.2){% else %}none{% endif %};" onmouseover="this.style.transform='translateY(-10px)'; this.style.background='rgba(0,212,255,0.12)'; this.style.boxShadow='0 15px 35px rgba(0,212,255,0.2)';" onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(0,212,255,0.06)'; this.style.boxShadow='{% if selected_category == '3' %}0 0 20px rgba(0,212,255,0.2){% else %}none{% endif %}'">
+                        <i class="fas fa-keyboard" style="font-size: 2.4rem; color: #00d4ff; margin-bottom: 15px; display: block; filter: drop-shadow(0 0 10px rgba(0,212,255,0.3));"></i>
+                        <span style="font-weight: 800; font-size: 1.1rem; display: block;">{{ t("Aksessuarlar") }}</span>
+                    </div>
+                </a>
+                
+                <!-- Printer -->
+                <a href="{{ url_for('index', category=4) }}#katalog" style="text-decoration: none; color: inherit;">
+                    <div class="cat-card" style="background: rgba(255,106,106,0.06); border: {% if selected_category == '4' %}2px solid #ff6a6a{% else %}1px solid rgba(255,106,106,0.15){% endif %}; border-radius: 20px; padding: 25px 15px; text-align: center; transition: all 0.4s ease; cursor: pointer; box-shadow: {% if selected_category == '4' %}0 0 20px rgba(255,106,106,0.2){% else %}none{% endif %};" onmouseover="this.style.transform='translateY(-10px)'; this.style.background='rgba(255,106,106,0.12)'; this.style.boxShadow='0 15px 35px rgba(255,106,106,0.2)';" onmouseout="this.style.transform='translateY(0)'; this.style.background='rgba(255,106,106,0.06)'; this.style.boxShadow='{% if selected_category == '4' %}0 0 20px rgba(255,106,106,0.2){% else %}none{% endif %}'">
+                        <i class="fas fa-print" style="font-size: 2.4rem; color: #ff6a6a; margin-bottom: 15px; display: block; filter: drop-shadow(0 0 10px rgba(255,106,106,0.3));"></i>
+                        <span style="font-weight: 800; font-size: 1.1rem; display: block;">{{ t("Printerlar") }}</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+
+
+
+<section class="section" id="katalog">
+    <div class="container">
+        <div style="margin-bottom: 40px; display: flex; align-items: center; gap: 15px;">
+            <span style="font-size: 1.8rem;">🔥</span>
+            <h2 style="font-size: 2rem; font-weight: 900;">{{ t("top_sellers") }}</h2>
+        </div>
+
+        {% if products %}
+        <div class="products-grid-v2">
+            {% for product in products %}
+            <article class="product-card-v2"
+                style="background: rgba(20, 20, 50, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px;">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}"
+                    style="text-decoration: none; color: inherit;">
+                    <div class="p-img-v2-wrap" style="aspect-ratio: 16/10; border-radius: 20px 20px 0 0;">
+                        {% if product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" class="p-img-v2">
+                        {% elif product.image_url %}
+                        <img src="{{ product.image_url }}" class="p-img-v2">
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="p-info-v2" style="padding: 20px;">
+                    <h3 class="p-name-v2"
+                        style="font-size: 1rem; font-weight: 700; margin-bottom: 15px; min-height: 2.8em;">{{
+                        product.name }}</h3>
+                    <div class="p-price-v2"
+                        style="font-size: 1.3rem; font-weight: 800; color: #00e5ff; margin-bottom: 20px;">{{
+                        product.price|format_price }} so'm</div>
+                    <div class="p-footer-v2" style="display: flex; gap: 10px;">
+                        <form action="{{ url_for('cart_add') }}" method="POST" data-ajax-cart style="flex: 1;">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                            <button type="submit" class="btn btn-primary btn-block"
+                                style="background: rgba(52, 152, 219, 0.2); border: 1px solid rgba(52, 152, 219, 0.4); color: var(--accent); font-weight: 700; padding: 12px; border-radius: 12px;">
+                                <i class="fas fa-shopping-cart"></i> {{ t("add_to_cart") }}
+                            </button>
+                        </form>
+                        <button class="wishlist-btn-v2"
+                            style="width: 45px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);"
+                            onclick="toggleWishlist(this, '{{ product.id }}')">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+
+        <!-- Bonus Banner -->
+<section class="container">
+    <div class="bonus-banner" style="
+        background: linear-gradient(135deg, #0d0d2b 0%, #13133a 60%, #0a1128 100%);
+        border: 1px solid rgba(0,212,255,0.25);
+        border-radius: 28px;
+        padding: 40px 50px;
+        margin-top: 50px;
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 30px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.6);">
+
+        <!-- Bg glow orbs -->
+        <div style="position:absolute; top:-60px; left:-60px; width:300px; height:300px;
+            background: radial-gradient(circle, rgba(255,170,0,0.10) 0%, transparent 70%);
+            border-radius:50%; pointer-events:none;"></div>
+        <div style="position:absolute; bottom:-40px; right:30%; width:250px; height:250px;
+            background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+            border-radius:50%; pointer-events:none;"></div>
+
+        <!-- Left: Text -->
+        <div style="flex: 1; min-width: 0;">
+            <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 24px; line-height: 1.2;">
+                <span style="color: #ffaa00;">🎁</span>
+                {{ t("every_purchase") }}<span style="color: #ffcc5a;">{{ t("bonus_uppercase") }}</span>:
+            </h2>
+            <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 14px;">
+                <li style="display: flex; align-items: center; gap: 14px; font-size: 1.1rem; font-weight: 600;">
+                    <span
+                        style="width:28px; height:28px; border-radius:50%; background:rgba(6,255,165,0.15);
+                        border:1px solid rgba(6,255,165,0.4); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <i class="fas fa-check" style="color:#ffcc5a; font-size:0.8rem;"></i>
+                    </span>
+                    {{ t("trading_free") }} <span style="color:#ffcc5a; font-weight:800; margin-left:6px;">{{ t("free_uppercase") }}</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 14px; font-size: 1.1rem; font-weight: 600;">
+                    <span
+                        style="width:28px; height:28px; border-radius:50%; background:rgba(6,255,165,0.15);
+                        border:1px solid rgba(6,255,165,0.4); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <i class="fas fa-check" style="color:#ffcc5a; font-size:0.8rem;"></i>
+                    </span>
+                    {{ t("tourism_voucher_1") }} <span style="color:#ffcc5a; font-weight:800; margin-left:6px;">{{ t("voucher_300k") }}</span>
+                </li>
+                <li style="display: flex; align-items: center; gap: 14px; font-size: 1.1rem; font-weight: 600;">
+                    <span
+                        style="width:28px; height:28px; border-radius:50%; background:rgba(6,255,165,0.15);
+                        border:1px solid rgba(6,255,165,0.4); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <i class="fas fa-check" style="color:#ffcc5a; font-size:0.8rem;"></i>
+                    </span>
+                    {{ t("gift") }} <span
+                        style="color:rgba(255,255,255,0.5); font-size:0.95rem; font-weight:400; margin-left:6px;">{{ t("via_drum") }}</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Right: Image -->
+        <div
+            style="flex: 0 0 auto; width: 48%; display: flex; align-items: center; justify-content: center; position: relative;">
+            <div style="position:absolute; width:260px; height:260px;
+                background: radial-gradient(circle, rgba(255,170,0,0.20) 0%, rgba(100,50,255,0.10) 50%, transparent 75%);
+                border-radius:50%; pointer-events:none;"></div>
+            <img src="{{ url_for('static', filename='img/bonus_image.png') }}" alt="Har bir xaridga bonus" style="width: 100%; max-width: 480px; position: relative; z-index: 1;
+                    border-radius: 16px;
+                    filter: drop-shadow(0 0 30px rgba(255,160,0,0.30)) drop-shadow(0 12px 40px rgba(0,0,0,0.60));
+                    animation: floatImg 4s ease-in-out infinite;
+                    transition: transform 0.4s ease;" onmouseover="this.style.transform='scale(1.04)'"
+                onmouseout="this.style.transform='scale(1)'">
+        </div>
+    </div>
+</section>
+
+        <!-- Feature Cards -->
+        <div class="feature-grid" style="margin-top: 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+
+            <!-- Trading Card - Turizm bilan bir xil dizayn -->
+            <div class="feature-card" style="
+                background:
+                    linear-gradient(120deg, rgba(8, 14, 38, 0.90), rgba(10, 22, 52, 0.72)),
+                    radial-gradient(circle at 85% 10%, rgba(0, 212, 255, 0.25), transparent 45%),
+                    url('{{ url_for('static', filename='img/trading_chart_bg.png') }}') center/cover no-repeat;
+                border-radius: 20px;
+                border: 1px solid rgba(0, 212, 255, 0.25);
+                padding: 30px 26px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                min-height: 220px;
+                box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);">
+                <!-- Logo yuqorida markazda -->
+                <div
+                    style="width: 74px; height: 74px; border-radius: 18px; padding: 3px; background: linear-gradient(135deg, rgba(0,212,255,0.45), rgba(255,179,0,0.35)); box-shadow: 0 10px 25px rgba(0, 212, 255, 0.25); margin-bottom: 16px; overflow: hidden; flex-shrink: 0;">
+                    <img src="{{ url_for('static', filename='img/shokirov_trade_logo.png') }}" alt="Shokirov Trade"
+                        style="width: 100%; height: 100%; border-radius: 15px; object-fit: contain; background: #fff;">
+                </div>
+                <div style="flex: 1;">
+                    <h3 style="font-size: 1.45rem; font-weight: 900; margin-bottom: 8px; letter-spacing: -0.3px;">
+                        {{ t("trading_courses") }}</h3>
+                    <p style="color: rgba(240,240,255,0.80); margin-bottom: 18px; font-size: 0.96rem;">
+                        {{ t("learn_from_scratch") }} <span
+                            style="color: #ffcc5a; font-weight: 800;">{{ t("free_uppercase") }}</span>
+                    </p>
+                    <a href="https://t.me/Abdurauf_Shokirov/3727" target="_blank" class="btn"
+                        style="background: linear-gradient(135deg, #00a6e6, #0088cc) !important; color: #fff !important; padding: 13px 34px; border-radius: 13px; font-weight: 800; font-size: 1.02rem; box-shadow: 0 10px 24px rgba(0, 136, 204, 0.35);">
+                        <i class="fab fa-telegram-plane"></i> {{ t("btn_details") }}
+                    </a>
+                </div>
+            </div>
+
+            <!-- Turizm Card -->
+            <div class="feature-card" style="background:
+                linear-gradient(120deg, rgba(8, 14, 38, 0.90), rgba(10, 22, 52, 0.72)),
+                radial-gradient(circle at 85% 10%, rgba(0, 212, 255, 0.25), transparent 45%),
+                url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+                border-radius: 20px; border: 1px solid rgba(0, 212, 255, 0.25); padding: 30px 26px;
+                display: flex; flex-direction: column; align-items: center; text-align: center;
+                min-height: 220px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);">
+                <!-- Logo yuqorida markazda -->
+                <div
+                    style="width: 74px; height: 74px; border-radius: 18px; padding: 4px; background: linear-gradient(135deg, rgba(0,212,255,0.45), rgba(255,179,0,0.35)); box-shadow: 0 10px 25px rgba(0, 212, 255, 0.25); margin-bottom: 16px; flex-shrink: 0;">
+                    <img src="{{ url_for('static', filename='img/muslima_travel_logo.png') }}" alt="Muslima Travel"
+                        style="width: 100%; height: 100%; border-radius: 14px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18);">
+                </div>
+                <div style="flex: 1;">
+                    <h3 style="font-size: 1.45rem; font-weight: 900; margin-bottom: 6px; letter-spacing: -0.3px;">
+                        <span style="color: #00d4ff; margin-right: 6px;"><i class="fas fa-plane-departure"></i></span>
+                        {{ t("tourism_service") }}
+                    </h3>
+                    <p style="color: rgba(240,240,255,0.80); margin-bottom: 16px; font-size: 0.96rem;">
+                        {{ t("tourism_service_desc1") }}<span style="font-weight: 800;">{{ t("tourism_service_desc2") }}</span>{{ t("tourism_service_desc3") }}<span style="color: #ffcc5a; font-weight: 800;">{{ t("tourism_service_desc4") }}</span>.
+                    </p>
+                    <a href="https://t.me/Muslima_travel/10887" target="_blank" class="btn"
+                        style="background: linear-gradient(135deg, #00a6e6, #0088cc) !important; color: #fff !important; padding: 13px 34px; border-radius: 13px; font-weight: 800; font-size: 1.02rem; box-shadow: 0 10px 24px rgba(0, 136, 204, 0.35);">
+                        <i class="fab fa-telegram-plane"></i> {{ t("btn_details") }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- Premium Advantages Section (Notebook Trade-in Panoramic) -->
+        <div class="premium-benefits-card" style="
+            margin-top: 48px;
+            background: linear-gradient(rgba(10, 10, 26, 0.6), rgba(10, 10, 26, 0.6)), url('{{ url_for('static', filename='img/notebook_trade_bg.png') }}') center/cover no-repeat;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: var(--radius-lg);
+            min-height: 310px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+            backdrop-filter: blur(12px);">
+            
+            <!-- Dynamic Side Mask for Content Hub -->
+            <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(10, 10, 26, 0.95) 0%, rgba(10, 10, 26, 0.8) 35%, transparent 65%); z-index: 2;"></div>
+            
+            <!-- content Area (Ultra-Compact Hub) -->
+            <div style="position: relative; z-index: 5; width: 55%; padding: 30px 40px; display: flex; flex-direction: column; justify-content: center;">
+                <h3 style="color: #ffcc5a; font-size: 1.05rem; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+                    <span style="width: 24px; height: 3px; background: #ffcc5a; box-shadow: 0 0 12px #ffcc5a; border-radius: 4px;"></span>
+                    {{ t("advantages") }}
+                </h3>
+                
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px;">
+                    <li style="display: flex; align-items: flex-start; gap: 14px; transition: transform 0.3s ease;" onmouseover="this.style.transform='translateX(6px)'" onmouseout="this.style.transform='translateX(0)'">
+                        <i class="fas fa-check-circle" style="color: #ffcc5a; font-size: 1.25rem; margin-top: 2px; text-shadow: 0 0 8px rgba(255,204,90,0.4);"></i>
+                        <span style="font-size: 1.25rem; font-weight: 950; color: #fff; line-height: 1.15; letter-spacing: -0.4px;">{{ t("adv_1") }}</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 14px; transition: transform 0.3s ease;" onmouseover="this.style.transform='translateX(6px)'" onmouseout="this.style.transform='translateX(0)'">
+                        <i class="fas fa-check-circle" style="color: #ffcc5a; font-size: 1.25rem; margin-top: 2px; text-shadow: 0 0 8px rgba(255,204,90,0.4);"></i>
+                        <span style="font-size: 1.25rem; font-weight: 950; color: #fff; line-height: 1.15; letter-spacing: -0.4px;">{{ t("adv_2") }}</span>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 14px; transition: transform 0.3s ease;" onmouseover="this.style.transform='translateX(6px)'" onmouseout="this.style.transform='translateX(0)'">
+                         <i class="fas fa-check-circle" style="color: #ffcc5a; font-size: 1.25rem; margin-top: 2px; text-shadow: 0 0 8px rgba(255,204,90,0.4);"></i>
+                        <span style="font-size: 1.25rem; font-weight: 950; color: #fff; line-height: 1.15; letter-spacing: -0.4px;">{{ t("adv_3") }}</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Subtitle Detail Accent -->
+            <div style="position: absolute; bottom: 25px; right: 25px; color: rgba(0,212,255,0.4); font-size: 1.3rem; z-index: 2; animation: float 6s ease-in-out infinite;">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+        </div>
+    </div>
+</section>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

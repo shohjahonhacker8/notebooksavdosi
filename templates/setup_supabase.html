@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container section" style="min-height: 70vh; display: flex; align-items: center; justify-content: center;">
+    <div style="background: var(--bg-card); padding: 40px; border-radius: 20px; border: 1px solid var(--border-glass); text-align: center; max-width: 600px; backdrop-filter: var(--blur);">
+        <i class="fas fa-database" style="font-size: 4rem; color: var(--accent); margin-bottom: 20px;"></i>
+        <h1 style="font-size: 2.2rem; margin-bottom: 15px;">Supabase Sozlanmagan</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 30px; line-height: 1.6;">
+            Loyiha PostgreSQL (Supabase) tizimiga muvaffaqiyatli ko'chirildi! Lekin ishlashni boshlash uchun siz <b>DATABASE_URL</b> ma'lumotlarini kiritishingiz kerak.
+        </p>
+        
+        <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; text-align: left; margin-bottom: 30px; font-family: monospace; font-size: 0.9rem; border: 1px dashed var(--border-glass);">
+            1. <b>.env</b> faylini oching.<br>
+            2. <b>DATABASE_URL</b> ni Supabase'dan olingan link bilan almashtiring.<br>
+            3. <b>python init_db.py</b> buyrug'ini bering.<br>
+            4. Serverni qayta yuklang.
+        </div>
+
+        <a href="https://supabase.com/dashboard" target="_blank" class="btn btn-primary btn-lg">Supabase Dashboard</a>
+    </div>
+</div>
+{% endblock %}

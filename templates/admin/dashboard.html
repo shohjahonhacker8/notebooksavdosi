@@ -1,0 +1,88 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard — Admin{% endblock %}
+{% block admin_content %}
+<div class="admin-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 class="admin-title"><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+</div>
+
+<div class="admin-stats-grid">
+    <div class="stat-card" style="background: linear-gradient(135deg, rgba(6, 255, 165, 0.1) 0%, rgba(6, 255, 165, 0) 100%); border: 1px solid rgba(6, 255, 165, 0.2);">
+        <div class="stat-icon" style="background: rgba(6, 255, 165, 0.2); color: #ffcc5a;"><i class="fas fa-calendar-day"></i></div>
+        <div class="stat-info">
+            <div class="stat-value" style="color: #ffcc5a;">{{ revenue_today|format_price }}</div>
+            <div class="stat-label">Bugun (so'm)</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-boxes"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ product_count }}</div>
+            <div class="stat-label">Mahsulotlar</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ order_count }}</div>
+            <div class="stat-label">Buyurtmalar</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_revenue|format_price }}</div>
+            <div class="stat-label">Jami daromad</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ low_stock_count }}</div>
+            <div class="stat-label">Soni kam</div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3><i class="fas fa-history"></i> Oxirgi buyurtmalar</h3>
+        <a href="{{ url_for('admin_orders') }}" class="btn btn-outline btn-sm">Barchasini ko'rish</a>
+    </div>
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>#ID</th>
+                    <th>Mijoz</th>
+                    <th>Summa</th>
+                    <th>To'lov</th>
+                    <th>Holat</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in recent_orders %}
+                <tr>
+                    <td><strong>#{{ o.id }}</strong></td>
+                    <td>
+                        <div style="display: flex; flex-direction: column;">
+                            <span>{{ o.customer_name }}</span>
+                            <small style="color: var(--text-muted);">{{ o.phone }}</small>
+                        </div>
+                    </td>
+                    <td style="font-weight: 700; color: var(--accent);">{{ o.total_price|format_price }}</td>
+                    <td><i class="fas fa-credit-card"></i> {{ o.payment_method }}</td>
+                    <td>
+                        <span class="admin-badge {% if o.status == 'Qabul qilindi' %}badge-qabul{% elif o.status == 'Yakunlandi' %}badge-yakunlandi{% else %}badge-yetkazish{% endif %}">
+                            {{ o.status }}
+                        </span>
+                    </td>
+                    <td style="font-size: 0.85rem; color: var(--text-muted);">{{ o.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+%}

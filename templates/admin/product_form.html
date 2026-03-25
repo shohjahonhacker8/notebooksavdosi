@@ -1,0 +1,75 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{% if product %}Tahrirlash{% else %}Yangi Mahsulot{% endif %} — Admin{% endblock %}
+{% block admin_content %}
+<div class="admin-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 class="admin-title">
+        {% if product %}<i class="fas fa-edit"></i> Tahrirlash: {{ product.name }}{% else %}<i class="fas fa-plus-circle"></i> Yangi mahsulot qo'shish{% endif %}
+    </h1>
+    <a href="{{ url_for('admin_products') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--admin-border); border-radius: 12px; padding: 8px 16px; text-decoration: none;">
+        <i class="fas fa-arrow-left"></i> Orqaga
+    </a>
+</div>
+
+<div class="admin-card" style="max-width: 800px; margin: 0 auto;">
+    <form action="{% if product %}{{ url_for('admin_product_edit', product_id=product.id) }}{% else %}{{ url_for('admin_product_add') }}{% endif %}" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        
+        <div class="admin-form-group">
+            <label class="admin-label">Mahsulot nomi</label>
+            <input type="text" name="name" class="admin-input" value="{{ product.name if product else '' }}" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="admin-form-group">
+                <label class="admin-label">Kategoriya</label>
+                <select name="category_id" class="admin-select" required>
+                    <option value="">— Tanlang —</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if product and product.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="admin-form-group">
+                <label class="admin-label">Narxi (So'm)</label>
+                <input type="number" name="price" class="admin-input" value="{{ product.price if product else '' }}" required>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="admin-form-group">
+                <label class="admin-label">Ombordagi miqdor (Stok)</label>
+                <input type="number" name="stock" class="admin-input" value="{{ product.stock if product else 0 }}" required>
+            </div>
+            <div class="admin-form-group">
+                <label class="admin-label">Rasm URL (ixtiyoriy)</label>
+                <input type="text" name="image_url" class="admin-input" value="{{ product.image_url if product else '' }}">
+            </div>
+        </div>
+
+        <div class="admin-form-group">
+            <label class="admin-label">Mahsulot rasmi (Fayl)</label>
+            <input type="file" name="image" class="admin-input" style="padding: 10px;" accept="image/*">
+            {% if product and product.image %}
+            <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" style="width: 50px; border-radius: 8px;">
+                <small style="color: #565e7a;">Hozirgi rasm</small>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="admin-form-group">
+            <label class="admin-label">Tavsif (Description)</label>
+            <textarea name="description" class="admin-textarea" rows="5" required>{{ product.description if product else '' }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 30px;">
+            <button type="submit" class="btn btn-primary" style="flex: 2;">
+                {% if product %}<i class="fas fa-save"></i> Saqlash{% else %}<i class="fas fa-plus"></i> Qo'shish{% endif %}
+            </button>
+            <a href="{{ url_for('admin_products') }}" class="btn btn-outline" style="flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--admin-border); border-radius: 12px; text-decoration: none;">
+                Bekor qilish
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

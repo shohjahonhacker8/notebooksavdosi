@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}To'lov - NotebookSavdosi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 40px; padding-bottom: 80px;">
+    <div class="container">
+        <div class="checkout-wizard-container">
+            <!-- Progress Bar -->
+
+            <div class="checkout-grid">
+                <div class="checkout-form-wrap">
+                    <form action="{{ url_for('checkout_post') }}" method="POST" id="checkoutForm">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="wizard-step active">
+                            <div class="card-glass" style="padding: 40px; border-radius: 32px;">
+                                <h3 style="margin-bottom: 30px; font-size: 1.5rem; font-weight: 800;"><i class="fas fa-user-circle" style="color: var(--accent); margin-right: 15px;"></i> {{ t('order_title') }}</h3>
+                                <p style="color: var(--text-muted); margin-bottom: 25px;">{{ t('hero_subtitle') }}</p>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">{{ t('full_name') }} *</label>
+                                    <input id="customer_name" type="text" name="customer_name" class="form-input" style="background: rgba(255,255,255,0.05);" placeholder="{{ t('full_name_placeholder') }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">{{ t('phone_label') }} *</label>
+                                    <input type="tel" name="phone" id="phone" class="form-input" style="background: rgba(255,255,255,0.05);" placeholder="+998 90 123 45 67" maxlength="17" oninput="formatPhone(this)" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">{{ t('address_label') }} *</label>
+                                    <textarea id="address" name="address" class="form-input" style="background: rgba(255,255,255,0.05); height: 100px;" placeholder="{{ t('address_placeholder') }}" required></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 20px; border-radius: 16px; padding: 18px; font-weight: 800;">
+                                    {{ t('pay_now') }} <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Order Summary Sidebar -->
+                <div class="checkout-summary">
+                    <div class="card-glass" style="padding: 30px; border-radius: 24px; position: sticky; top: 120px;">
+                        <h4 style="margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; color: var(--text-muted);">{{ t('order_summary') }}</h4>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                            {% for item in items %}
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-box" style="font-size: 1rem; color: var(--text-muted);"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.85rem; font-weight: 600;">{{ item.product.name }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ item.quantity }} ta</div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.85rem; font-weight: 700;">{{ item.subtotal|format_price }} so'm</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div style="height: 1px; background: var(--border-glass); margin-bottom: 20px;"></div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                                <span style="color: var(--text-muted);">{{ t('total_label') }}:</span>
+                                <span>{{ total|format_price }} so'm</span>
+                            </div>
+                            {% if discount_percent > 0 %}
+                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--danger);">
+                                <span>Chegirma ({{ discount_percent }}%):</span>
+                                <span>-{{ discount_amount|format_price }} so'm</span>
+                            </div>
+                            {% endif %}
+                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                                <span style="color: var(--text-muted);">{{ t('delivery_label') }}:</span>
+                                <span style="color: var(--success); font-weight: 700;">{{ t('free_uppercase') }}</span>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 800; font-size: 1.1rem;">{{ t('payment_label') }}:</span>
+                            <span style="font-size: 1.3rem; font-weight: 900; color: var(--accent);">{{ grand_total|format_price }} so'm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .p-option-box:hover { border-color: var(--accent); background: rgba(0, 102, 255, 0.05); }
+    input[type="radio"]:checked + .p-option-box { border-color: var(--accent); background: rgba(0, 102, 255, 0.1); }
+    input[type="radio"]:checked + .p-option-box .check-icon { opacity: 1; }
+    .otp-digit { width: 50px; height: 60px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass); border-radius: 12px; text-align: center; font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .otp-digit:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(0, 102, 255, 0.3); outline: none; }
+</style>
+
+<script>
+    function nextStep(step) {
+        // Hide all steps
+        document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
+        // Show current step
+        document.getElementById(`wizard-step-${step}`).classList.add('active');
+        
+        // Update dots
+        document.querySelectorAll('.wizard-step-item').forEach((dot, idx) => {
+            dot.classList.remove('active', 'completed');
+            if (idx + 1 < step) dot.classList.add('completed');
+            if (idx + 1 === step) dot.classList.add('active');
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Payment method toggle
+    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const cardSection = document.getElementById('cardSection');
+            cardSection.style.display = e.target.value === 'Karta' ? 'block' : 'none';
+        });
+    });
+
+    // 3D Card logic
+    function flipCard(shouldFlip) {
+        document.getElementById('cardInner').classList.toggle('flipped', shouldFlip);
+    }
+
+    function updateCardNumber(input) {
+        let val = input.value.replace(/\D/g, '').substring(0, 16);
+        
+        // Card type detection
+        const cvvGroup = document.getElementById('cvvGroup');
+        const cvvInput = document.getElementById('cvvInput');
+        if (val.startsWith('8600') || val.startsWith('9860')) {
+            cvvGroup.style.opacity = '0.3';
+            cvvGroup.style.pointerEvents = 'none';
+            cvvInput.required = false;
+        } else {
+            cvvGroup.style.opacity = '1';
+            cvvGroup.style.pointerEvents = 'auto';
+            cvvInput.required = true;
+        }
+
+        let masked = val.padEnd(16, '*').match(/.{1,4}/g).join(' ');
+        document.getElementById('previewNumber').innerText = masked;
+        input.value = val.match(/.{1,4}/g)?.join(' ') || val;
+    }
+
+    function formatPhone(input) {
+        let val = input.value.replace(/\D/g, '');
+        if (!val.startsWith('998')) val = '998' + val;
+        val = val.substring(0, 12);
+        
+        let formatted = '+';
+        if (val.length > 0) formatted += val.substring(0, 3);
+        if (val.length > 3) formatted += ' ' + val.substring(3, 5);
+        if (val.length > 5) formatted += ' ' + val.substring(5, 8);
+        if (val.length > 8) formatted += ' ' + val.substring(8, 10);
+        if (val.length > 10) formatted += ' ' + val.substring(10, 12);
+        
+        input.value = formatted;
+    }
+
+    function formatExpiry(input) {
+        let val = input.value.replace(/\D/g, '');
+        if (val.length >= 2) {
+            val = val.substring(0, 2) + '/' + val.substring(2, 4);
+        }
+        input.value = val;
+    }
+
+    function updateCVV(input) {
+        document.getElementById('previewCVV').innerText = input.value.padEnd(3, '*');
+    }
+
+    function moveFocus(input, index) {
+        if (input.value.length === 1 && index < 6) {
+            document.querySelectorAll('.otp-digit')[index].focus();
+        }
+    }
+</script>
+{% endblock %}

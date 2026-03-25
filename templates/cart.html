@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}Savatcha - NotebookSavdosi{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 40px; padding-bottom: 80px; background: radial-gradient(circle at top right, rgba(0, 102, 255, 0.05), transparent);">
+    <div class="container">
+        <div class="page-header" style="text-align: left; margin-bottom: 40px; border-left: 5px solid var(--accent); padding-left: 20px;">
+            <h1 style="font-size: 2.5rem; letter-spacing: -1px; margin-bottom: 5px;">{{ t('cart') }}</h1>
+            <p style="color: var(--text-muted);">{{ t('cart_subtitle') }}</p>
+        </div>
+
+        {% if items %}
+        <div class="cart-grid">
+            <div class="cart-items-column">
+                {% for item in items %}
+                <div class="cart-item card-glass" id="cart-item-{{ item.product.id }}" style="display: flex; align-items: center; padding: 25px; margin-bottom: 20px; border-radius: 24px; position: relative; gap: 20px;">
+                    <div class="cart-item-image-wrap" style="width: 120px; height: 120px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-glass);">
+                        {% if item.product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + item.product.image) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% elif item.product.image_url %}
+                        <img src="{{ item.product.image_url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary);">
+                            <i class="fas fa-box" style="font-size: 2rem; color: var(--text-muted);"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cart-item-details" style="flex: 1;">
+                        <span style="font-size: 0.8rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">{{ item.product.category_name }}</span>
+                        <h4 style="font-size: 1.25rem; margin: 5px 0 10px 0; font-weight: 700;">{{ item.product.name }}</h4>
+                        <div style="font-size: 1.1rem; color: var(--text-primary); font-weight: 700;">{{ item.product.price|format_price }} so'm</div>
+                    </div>
+
+                    <div class="cart-item-controls" style="display: flex; flex-direction: column; align-items: flex-end; gap: 15px;">
+                        <div class="quantity-control" style="background: rgba(255,255,255,0.05); border-radius: 50px; padding: 5px 15px; display: flex; align-items: center; gap: 15px;">
+                            <button type="button" class="qty-btn" onclick="updateQty({{ item.product.id }}, -1)"><i class="fas fa-minus"></i></button>
+                            <span class="qty-display" id="qty-{{ item.product.id }}" style="font-weight: 700; min-width: 25px; text-align: center;">{{ item.quantity }}</span>
+                            <button type="button" class="qty-btn" onclick="updateQty({{ item.product.id }}, 1)"><i class="fas fa-plus"></i></button>
+                        </div>
+                        
+                        <button class="remove-btn" onclick="removeItem({{ item.product.id }})" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: 0.3s; opacity: 0.7;">
+                            <i class="fas fa-trash-alt"></i> {{ t('remove') }}
+                        </button>
+                    </div>
+
+                    <div class="cart-item-subtotal-wrap" style="min-width: 150px; text-align: right;">
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Subtotal</div>
+                        <div class="subtotal-display" id="subtotal-{{ item.product.id }}" style="font-size: 1.25rem; font-weight: 800; color: var(--accent);">{{ item.subtotal|format_price }} so'm</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-sidebar">
+                <div class="card-glass" style="padding: 35px; border-radius: 32px; position: sticky; top: 120px; border: 1px solid var(--border-glass);">
+                    <h3 style="margin-bottom: 25px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px;">{{ t('order_summary') }}</h3>
+                    
+                    <div class="promo-section" style="margin-bottom: 30px;">
+                        <p style="font-size: 0.85rem; margin-bottom: 10px; font-weight: 600; color: var(--text-muted);">{{ t('promo_code') }}</p>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="promoInput" placeholder="{{ t('search_placeholder') }}" style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass); border-radius: 12px; padding: 12px 15px; color: #fff;">
+                            <button onclick="applyPromo()" class="btn btn-primary" style="padding: 10px 20px; border-radius: 12px;">{{ t('apply') }}</button>
+                        </div>
+                        <div id="promoMessage" style="font-size: 0.8rem; margin-top: 8px;"></div>
+                    </div>
+
+                    <div class="summary-details" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);">{{ t('products') }}:</span>
+                            <span id="totalBase" style="font-weight: 600;">{{ total|format_price }} so'm</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-muted);">{{ t('delivery_label') }}:</span>
+                            <span style="color: var(--success); font-weight: 700;">{{ t('free_uppercase') }}</span>
+                        </div>
+                        <div id="discountRow" class="{% if discount_percent > 0 %}show-flex{% else %}hide{% endif %}" style="justify-content: space-between;">
+                            <span style="color: var(--danger);">Chegirma ({{ discount_percent }}%):</span>
+                            <span id="discountAmount" style="color: var(--danger); font-weight: 700;">-{{ discount_amount|format_price }} so'm</span>
+                        </div>
+                    </div>
+
+                    <div style="height: 1px; background: var(--border-glass); margin-bottom: 20px;"></div>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+                        <span style="font-size: 1.25rem; font-weight: 800;">{{ t('total_label') }}:</span>
+                        <span id="grandTotal" style="font-size: 1.5rem; font-weight: 900; color: var(--accent);">{{ grand_total|format_price }} so'm</span>
+                    </div>
+
+                    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg btn-block" style="padding: 18px; font-weight: 800; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 102, 255, 0.3);">
+                        {{ t('pay_now') }} <i class="fas fa-chevron-right" style="margin-left: 10px; font-size: 0.8rem;"></i>
+                    </a>
+                    
+                    <a href="{{ url_for('index') }}" style="display: block; text-align: center; margin-top: 20px; color: var(--text-muted); font-weight: 600; text-decoration: none; font-size: 0.9rem;">
+                        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i> {{ t('continue_shopping') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card-glass" style="padding: 80px; text-align: center; border-radius: 40px; border: 1px solid var(--border-glass);">
+            <div style="width: 120px; height: 120px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px auto;">
+                <i class="fas fa-shopping-cart" style="font-size: 3rem; color: var(--text-muted); opacity: 0.5;"></i>
+            </div>
+            <h2 style="font-size: 2.25rem; font-weight: 800; margin-bottom: 20px;">{{ t('empty_cart_title') }}</h2>
+            <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 40px auto; line-height: 1.6;">
+                {{ t('empty_cart_desc') }}
+            </p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg" style="padding: 15px 40px; border-radius: 16px; font-weight: 700;">
+                <i class="fas fa-search" style="margin-right: 10px;"></i> {{ t('view_products') }}
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+    function updateQty(productId, delta) {
+        const qtySpan = document.getElementById(`qty-${productId}`);
+        let currentQty = parseInt(qtySpan.innerText);
+        let newQty = currentQty + delta;
+        if (newQty < 1) return;
+
+        const formData = new FormData();
+        formData.append('product_id', productId);
+        formData.append('quantity', newQty);
+        formData.append('_csrf_token', '{{ csrf_token() }}');
+
+        fetch("{{ url_for('cart_update') }}", {
+            method: 'POST',
+            body: formData,
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                location.reload(); // Hard reload for simplicity, can be optimized later
+            }
+        });
+    }
+
+    function removeItem(productId) {
+        if (!confirm('Ushbu mahsulotni savatdan o\'chirmoqchimisiz?')) return;
+        
+        const formData = new FormData();
+        formData.append('product_id', productId);
+        formData.append('_csrf_token', '{{ csrf_token() }}');
+
+        fetch("{{ url_for('cart_remove') }}", {
+            method: 'POST',
+            body: formData,
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+
+    function applyPromo() {
+        const code = document.getElementById('promoInput').value;
+        const msgDiv = document.getElementById('promoMessage');
+        
+        if (!code) return;
+
+        const formData = new FormData();
+        formData.append('promo_code', code);
+        formData.append('_csrf_token', '{{ csrf_token() }}');
+
+        fetch("{{ url_for('cart_apply_promo') }}", {
+            method: 'POST',
+            body: formData,
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                msgDiv.style.color = 'var(--success)';
+                msgDiv.innerText = data.message;
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                msgDiv.style.color = 'var(--danger)';
+                msgDiv.innerText = data.message;
+            }
+        });
+    }
+</script>
+{% endblock %}

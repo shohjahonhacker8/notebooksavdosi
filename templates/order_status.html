@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Buyurtma holati - NotebookSavdosi{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <a href="{{ url_for('index') }}" class="back-link">&larr; Bosh sahifa</a>
+        <div class="order-card">
+            <div class="order-header">
+                <h1 class="page-title" style="margin-bottom:0;">&#128203; Buyurtma #{{ order.id }}</h1>
+                {% if order.status == 'Qabul qilindi' %}
+                <span class="order-status-badge status-new">{{ order.status }}</span>
+                {% elif order.status == 'Jarayonda' %}
+                <span class="order-status-badge status-process">{{ order.status }}</span>
+                {% elif order.status == 'Yakunlandi' %}
+                <span class="order-status-badge status-done">{{ order.status }}</span>
+                {% else %}
+                <span class="order-status-badge status-cancel">{{ order.status }}</span>
+                {% endif %}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+                <div><span style="color:var(--text-muted);font-size:0.85rem;">Buyurtmachi:</span><br><strong>{{
+                        order.customer_name }}</strong></div>
+                <div><span style="color:var(--text-muted);font-size:0.85rem;">Telefon:</span><br><strong>{{ order.phone
+                        }}</strong></div>
+                <div><span style="color:var(--text-muted);font-size:0.85rem;">Manzil:</span><br><strong>{{ order.address
+                        }}</strong></div>
+                <div><span style="color:var(--text-muted);font-size:0.85rem;">To'lov:</span><br><strong>{{
+                        order.payment_method }}</strong></div>
+            </div>
+        </div>
+
+        {% if items %}
+        <div class="order-card">
+            <h3 style="margin-bottom:16px;">Mahsulotlar</h3>
+            {% for item in items %}
+            <div class="cart-item" style="margin-bottom:12px;">
+                {% if item.image %}
+                <img src="{{ url_for('static', filename='uploads/' + item.image) }}" class="cart-item-image"
+                    alt="{{ item.name }}">
+                {% elif item.image_url %}
+                <img src="{{ item.image_url }}" class="cart-item-image" alt="{{ item.name }}">
+                {% else %}
+                <div class="cart-item-image"
+                    style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">&#128230;</div>
+                {% endif %}
+                <div class="cart-item-info">
+                    <p class="cart-item-name">{{ item.name }}</p>
+                    <p class="cart-item-price">{{ item.price|format_price }} so'm &times; {{ item.quantity }}</p>
+                </div>
+                <div class="cart-item-subtotal">{{ (item.price * item.quantity)|format_price }} so'm</div>
+            </div>
+            {% endfor %}
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total"><span>Jami:</span><span>{{ order.total_price|format_price }}
+                    so'm</span></div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

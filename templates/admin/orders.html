@@ -1,0 +1,116 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Buyurtmalar — Admin{% endblock %}
+{% block admin_content %}
+<div class="admin-header" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 30px;">
+    <h1 class="admin-title"><i class="fas fa-shopping-cart"></i> Buyurtmalar <span style="font-size: 0.9rem; color: #565e7a;">({{ orders|length }} ta)</span></h1>
+    <div style="margin-left: auto; display: flex; gap: 12px;">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--admin-border); border-radius: 12px; padding: 8px 16px; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Dashboardga qaytish
+        </a>
+        <a href="{{ url_for('admin_export_excel') }}" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-file-excel"></i> Excel Export
+        </a>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div style="margin-bottom: 24px; display: flex; gap: 16px; align-items: center;">
+        <div style="flex: 1;">
+            <input type="text" id="orderSearch" class="admin-input" placeholder="Ism yoki telefon qidirish...">
+        </div>
+        <select id="statusFilter" class="admin-select" style="width: auto;">
+            <option value="all">Barcha holatlar</option>
+            <option value="Qabul qilindi">Qabul qilindi</option>
+            <option value="Jarayonda">Jarayonda</option>
+            <option value="Yakunlandi">Yakunlandi</option>
+            <option value="Bekor qilindi">Bekor qilindi</option>
+        </select>
+    </div>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table" id="orderTable">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">ID</th>
+                    <th>Mijoz</th>
+                    <th>Manzil</th>
+                    <th>Summa</th>
+                    <th>To'lov</th>
+                    <th>Holat</th>
+                    <th style="text-align: right;">Amal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr class="order-row">
+                    <td><strong>#{{ o.id }}</strong></td>
+                    <td>
+                        <div style="display: flex; flex-direction: column;">
+                            <span class="customer-name-cell" style="font-weight: 700; color: #fff;">{{ o.customer_name }}</span>
+                            <small class="customer-phone-cell" style="color: #565e7a;">{{ o.phone }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="max-width: 200px; font-size: 0.85rem; color: #a0a8c0;" title="{{ o.address }}">
+                            {{ o.address }}
+                        </div>
+                    </td>
+                    <td style="font-weight: 800; color: var(--admin-accent);">{{ o.total_price|format_price }}</td>
+                    <td>
+                        <span style="font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 8px;">
+                            <i class="fas fa-credit-card"></i> {{ o.payment_method }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-cell admin-badge {% if o.status == 'Qabul qilindi' %}badge-qabul{% elif o.status == 'Yakunlandi' %}badge-yakunlandi{% elif o.status == 'Bekor qilindi' %}badge-bekor{% else %}badge-yetkazish{% endif %}">
+                            {{ o.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('admin_order_status', order_id=o.id) }}" method="POST" style="display: flex; gap: 8px; justify-content: flex-end;">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                            <select name="status" class="admin-select" style="padding: 6px 12px; font-size: 0.8rem; width: auto;" onchange="this.form.submit()">
+                                <option value="Qabul qilindi" {% if o.status == 'Qabul qilindi' %}selected{% endif %}>Qabul...</option>
+                                <option value="Jarayonda" {% if o.status == 'Jarayonda' %}selected{% endif %}>Jarayonda</option>
+                                <option value="Yakunlandi" {% if o.status == 'Yakunlandi' %}selected{% endif %}>Yakunlandi</option>
+                                <option value="Bekor qilindi" {% if o.status == 'Bekor qilindi' %}selected{% endif %}>Bekor...</option>
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const orderSearch = document.getElementById('orderSearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const rows = document.querySelectorAll('.order-row');
+
+    function filterOrders() {
+        const searchTerm = orderSearch.value.toLowerCase();
+        const statusTerm = statusFilter.value;
+
+        rows.forEach(row => {
+            const name = row.querySelector('.customer-name-cell').innerText.toLowerCase();
+            const phone = row.querySelector('.customer-phone-cell').innerText.toLowerCase();
+            const status = row.querySelector('.status-cell').innerText.trim();
+
+            const matchesSearch = name.includes(searchTerm) || phone.includes(searchTerm);
+            const matchesStatus = statusTerm === 'all' || status === statusTerm;
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    orderSearch.addEventListener('input', filterOrders);
+    statusFilter.addEventListener('change', filterOrders);
+</script>
+{% endblock %}
+%}

@@ -1,0 +1,61 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Kategoriyalar — Admin{% endblock %}
+{% block admin_content %}
+<div class="admin-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1 class="admin-title"><i class="fas fa-layer-group"></i> Kategoriyalar <span style="font-size: 0.9rem; color: #565e7a;">({{ categories|length }} ta)</span></h1>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--admin-border); border-radius: 12px; padding: 8px 16px; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+        <i class="fas fa-arrow-left"></i> Dashboardga qaytish
+    </a>
+</div>
+
+<div class="admin-charts-grid" style="grid-template-columns: 1fr 1.5fr; gap: 30px;">
+    <!-- Yangi kategoriya -->
+    <div class="admin-card">
+        <h3 style="margin-bottom: 20px; color: #fff;">Yangi kategoriya</h3>
+        <form action="{{ url_for('admin_category_add') }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="admin-form-group">
+                <label class="admin-label">Kategoriya nomi</label>
+                <input type="text" name="name" class="admin-input" placeholder="Masalan: Elektronika" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fas fa-plus"></i> Qo'shish
+            </button>
+        </form>
+    </div>
+
+    <!-- Ro'yxat -->
+    <div class="admin-card">
+        <h3 style="margin-bottom: 20px; color: #fff;">Barcha kategoriyalar</h3>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">ID</th>
+                        <th>Nomi</th>
+                        <th style="text-align: right;">Amal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in categories %}
+                    <tr>
+                        <td><strong>#{{ c.id }}</strong></td>
+                        <td style="font-weight: 700; color: #fff;">{{ c.name }}</td>
+                        <td>
+                            <div class="admin-actions" style="justify-content: flex-end;">
+                                <form action="{{ url_for('admin_category_delete', category_id=c.id) }}" method="POST" onsubmit="return confirm('O\'chirmoqchimisiz?')">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="action-btn action-btn-danger" title="O'chirish">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
